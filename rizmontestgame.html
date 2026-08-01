@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Rizmon test game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      color: #38bdf8;
+      text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      margin-top: 5px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 800px;
+    }
+
+    .tab-btn {
+      background: #1e293b;
+      border: 2px solid #334155;
+      color: #cbd5e1;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #38bdf8;
+      color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Main Container Card */
+    .arcade-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 650px;
+      min-height: 440px;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .game-panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .game-panel.active { display: flex; }
+
+    .action-btn {
+      margin-top: 15px;
+      background: transparent;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    /* ==========================================
+       JUMPSCARE OVERLAY & MEME FACES
+       ========================================== */
+    .jumpscare-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 9999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .jumpscare-overlay.active {
+      display: flex;
+      animation: popMeme 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .jumpscare-img {
+      max-width: 85vw;
+      max-height: 85vh;
+      object-fit: contain;
+      filter: drop-shadow(0 0 40px #f59e0b);
+    }
+
+    @keyframes popMeme {
+      0% { transform: scale(0.2) rotate(-15deg); opacity: 0; }
+      100% { transform: scale(1.2) rotate(0deg); opacity: 1; }
+    }
+
+    /* ==========================================
+       MINI-GAMES CSS
+       ========================================== */
+    .bubble-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .bubble {
+      width: 100%;
+      aspect-ratio: 1;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: inset -2px -2px 6px rgba(0,0,0,0.4);
+    }
+    .bubble.popped {
+      background: #334155;
+      transform: scale(0.85);
+    }
+
+    .stress-ball {
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle at 35% 35%, #f43f5e, #be123c);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .spinner-container { position: relative; width: 200px; height: 200px; cursor: grab; }
+    .spinner { width: 100%; height: 100%; position: relative; }
+    .spinner-center {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 50px; height: 50px; background: #f59e0b; border-radius: 50%; z-index: 2;
+    }
+    .spinner-blade {
+      position: absolute; top: 50%; left: 50%; width: 45px; height: 90px;
+      background: #a855f7; border-radius: 25px; transform-origin: top center;
+    }
+    .blade-1 { transform: translate(-50%, 0) rotate(0deg); }
+    .blade-2 { transform: translate(-50%, 0) rotate(120deg); }
+    .blade-3 { transform: translate(-50%, 0) rotate(240deg); }
+
+    .switch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; width: 100%; }
+    .fidget-switch {
+      background: #0f172a; border: 2px solid #334155; padding: 18px;
+      border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .toggle-bar { width: 50px; height: 26px; background: #334155; border-radius: 15px; position: relative; }
+    .toggle-circle { width: 20px; height: 20px; background: #fff; border-radius: 50%; position: absolute; top: 3px; left: 3px; }
+    .fidget-switch.active .toggle-bar { background: #10b981; }
+    .fidget-switch.active .toggle-circle { transform: translateX(24px); }
+
+    #sand-canvas { background: #d97706; border-radius: 12px; cursor: crosshair; }
+
+    .pad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; max-width: 360px; }
+    .color-pad { aspect-ratio: 1; border-radius: 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <!-- JUMPSCARE POPUP OVERLAY -->
+  <div class="jumpscare-overlay" id="jumpscare">
+    <img src="" alt="Hilarious Meme Face" class="jumpscare-img" id="jumpscare-img">
+  </div>
+
+  <header>
+    <h1>Welcome to Rizmon test game</h1>
+    <p>Relax lang, huwag mabibigla sa kabalbalan! 🤪</p>
+  </header>
+
+  <!-- Navigation -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchGame('bubble-wrap', this)">🫧 Bubble Wrap</button>
+    <button class="tab-btn" onclick="switchGame('stress-ball', this)">🏀 Stress Ball</button>
+    <button class="tab-btn" onclick="switchGame('fidget-spinner', this)">🌀 Fidget Spinner</button>
+    <button class="tab-btn" onclick="switchGame('fidget-board', this)">🎛️ Fidget Switches</button>
+    <button class="tab-btn" onclick="switchGame('zen-sand', this)">⏳ Zen Sand Canvas</button>
+    <button class="tab-btn" onclick="switchGame('color-pads', this)">🎨 Color Sound Pads</button>
+  </div>
+
+  <!-- Arcade Card -->
+  <div class="arcade-card">
+
+    <div class="game-panel active" id="bubble-wrap">
+      <div class="bubble-grid" id="bubble-grid"></div>
+      <button class="action-btn" onclick="resetBubbles()">Reset Bubbles</button>
+    </div>
+
+    <div class="game-panel" id="stress-ball">
+      <div class="stress-ball" id="ball" onclick="squeezeBall()">SQUEEZE ME</div>
+    </div>
+
+    <div class="game-panel" id="fidget-spinner">
+      <div class="spinner-container" id="spinner-container">
+        <div class="spinner" id="spinner">
+          <div class="spinner-center"></div>
+          <div class="spinner-blade blade-1"></div>
+          <div class="spinner-blade blade-2"></div>
+          <div class="spinner-blade blade-3"></div>
+        </div>
+      </div>
+      <p style="margin-top:20px; color:#f59e0b; font-weight:bold;">Paikutin mo nang mabilis!</p>
+    </div>
+
+    <div class="game-panel" id="fidget-board">
+      <div class="switch-grid">
+        <div class="fidget-switch" onclick="toggleSwitch(this)"><span>Switch 1</span><div class="toggle-bar"><div class="toggle-circle"></div></div></div>
+        <div class="fidget-switch" onclick="toggleSwitch(this)"><span>Switch 2</span><div class="toggle-bar"><div class="toggle-circle"></div></div></div>
+        <div class="fidget-switch" onclick="toggleSwitch(this)"><span>Switch 3</span><div class="toggle-bar"><div class="toggle-circle"></div></div></div>
+        <div class="fidget-switch" onclick="toggleSwitch(this)"><span>Switch 4</span><div class="toggle-bar"><div class="toggle-circle"></div></div></div>
+        <div class="fidget-switch" onclick="toggleSwitch(this)"><span>Switch 5</span><div class="toggle-bar"><div class="toggle-circle"></div></div></div>
+        <div class="fidget-switch" onclick="toggleSwitch(this)"><span>Switch 6</span><div class="toggle-bar"><div class="toggle-circle"></div></div></div>
+      </div>
+    </div>
+
+    <div class="game-panel" id="zen-sand">
+      <canvas id="sand-canvas" width="360" height="260"></canvas>
+      <button class="action-btn" onclick="clearSand()">Smooth Sand</button>
+    </div>
+
+    <div class="game-panel" id="color-pads">
+      <div class="pad-grid" id="pad-grid"></div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ==========================================
+       SOBRANG NAKAKATAWANG MEME FACES (HIGH RES PNGs)
+       ========================================== */
+    const funnyMemes = [
+      'https://pngimg.com/uploads/derp/derp_PNG15.png',                      // Derp Face
+      'https://pngimg.com/uploads/trollface/trollface_PNG23.png',            // Classic Troll
+      'https://www.pngmart.com/files/11/Frog-Meme-PNG-Transparent-Image.png',// Crying/Shocked Pepe
+      'https://www.pngmart.com/files/11/Surprised-Cat-Meme-PNG-Image.png',   // Surprised Cat Face
+      'https://pngimg.com/uploads/meme/meme_PNG9.png'                       // Y U NO Guy
+    ];
+
+    const jumpscareOverlay = document.getElementById('jumpscare');
+    const jumpscareImg = document.getElementById('jumpscare-img');
+
+    /* ==========================================
+       AUDIO SYNTHESIZER & GOOFY SOUND EFFECTS
+       ========================================== */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(freq, type = 'sine', duration = 0.08) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // Goofy Funny Vine Boom / Slide Sound Effect
+    function playFunnySound() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      // Low bass drop pitch
+      osc.frequency.setValueAtTime(350, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.35);
+
+      gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.35);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    }
+
+    /* ==========================================
+       RANDOM MEME TRIGGER
+       ========================================== */
+    function checkRandomJumpscare(chance = 0.25) {
+      if (Math.random() < chance) {
+        triggerJumpscare();
+      }
+    }
+
+    function triggerJumpscare() {
+      const randomMeme = funnyMemes[Math.floor(Math.random() * funnyMemes.length)];
+      jumpscareImg.src = randomMeme;
+      jumpscareOverlay.classList.add('active');
+      playFunnySound();
+
+      // Mawawala agad pagkatapos ng 0.6 seconds
+      setTimeout(() => {
+        jumpscareOverlay.classList.remove('active');
+      }, 600);
+    }
+
+    /* ==========================================
+       NAVIGATION & GAME CONTROLS
+       ========================================== */
+    function switchGame(gameId, btn) {
+      document.querySelectorAll('.game-panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+      document.getElementById(gameId).classList.add('active');
+      btn.classList.add('active');
+      playSound(500, 'sine', 0.05);
+      checkRandomJumpscare(0.3);
+    }
+
+    // Bubble Wrap
+    const bubbleGrid = document.getElementById('bubble-grid');
+    function createBubbles() {
+      bubbleGrid.innerHTML = '';
+      for (let i = 0; i < 24; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.onclick = function() {
+          if (!this.classList.contains('popped')) {
+            this.classList.add('popped');
+            playSound(600, 'triangle', 0.06);
+            checkRandomJumpscare(0.22);
+          }
+        };
+        bubbleGrid.appendChild(bubble);
+      }
+    }
+    function resetBubbles() { createBubbles(); checkRandomJumpscare(0.4); }
+    createBubbles();
+
+    // Stress Ball
+    function squeezeBall() {
+      playSound(180, 'sine', 0.15);
+      checkRandomJumpscare(0.35);
+    }
+
+    // Fidget Spinner
+    const spinner = document.getElementById('spinner');
+    const spinnerContainer = document.getElementById('spinner-container');
+    let rotation = 0, velocity = 0, isDragging = false, lastAngle = 0;
+
+    function getAngle(x, y) {
+      const rect = spinnerContainer.getBoundingClientRect();
+      return Math.atan2(y - (rect.top + rect.height/2), x - (rect.left + rect.width/2)) * (180 / Math.PI);
+    }
+
+    spinnerContainer.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      lastAngle = getAngle(e.clientX, e.clientY);
+      checkRandomJumpscare(0.15);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const currentAngle = getAngle(e.clientX, e.clientY);
+      let diff = currentAngle - lastAngle;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      velocity = diff * 1.5;
+      rotation += diff;
+      spinner.style.transform = `rotate(${rotation}deg)`;
+      lastAngle = currentAngle;
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    function animateSpinner() {
+      if (!isDragging && Math.abs(velocity) > 0.1) {
+        rotation += velocity;
+        velocity *= 0.97;
+        spinner.style.transform = `rotate(${rotation}deg)`;
+      }
+      requestAnimationFrame(animateSpinner);
+    }
+    animateSpinner();
+
+    // Switches
+    function toggleSwitch(element) {
+      element.classList.toggle('active');
+      playSound(element.classList.contains('active') ? 800 : 300, 'square', 0.05);
+      checkRandomJumpscare(0.25);
+    }
+
+    // Sand Canvas
+    const sandCanvas = document.getElementById('sand-canvas');
+    const sCtx = sandCanvas.getContext('2d');
+    let isDrawing = false;
+
+    function clearSand() {
+      sCtx.fillStyle = '#d97706';
+      sCtx.fillRect(0, 0, sandCanvas.width, sandCanvas.height);
+      checkRandomJumpscare(0.5);
+    }
+    clearSand();
+
+    sandCanvas.addEventListener('mousedown', () => { isDrawing = true; checkRandomJumpscare(0.1); });
+    sandCanvas.addEventListener('mouseup', () => isDrawing = false);
+    sandCanvas.addEventListener('mousemove', (e) => {
+      if (!isDrawing) return;
+      const rect = sandCanvas.getBoundingClientRect();
+      sCtx.fillStyle = '#92400e';
+      sCtx.beginPath();
+      sCtx.arc(e.clientX - rect.left, e.clientY - rect.top, 12, 0, Math.PI * 2);
+      sCtx.fill();
+    });
+
+    // Color Pads
+    const padGrid = document.getElementById('pad-grid');
+    const colors = ['#f43f5e', '#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#84cc16'];
+    colors.forEach((col, idx) => {
+      const pad = document.createElement('div');
+      pad.className = 'color-pad';
+      pad.style.background = col;
+      pad.onclick = () => {
+        playSound(260 + idx * 80, 'sine', 0.2);
+        checkRandomJumpscare(0.2);
+      };
+      padGrid.appendChild(pad);
+    });
+  </script>
+</body>
+</html>
